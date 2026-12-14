@@ -11,7 +11,7 @@
  */
 
 import type { BookReport } from '@/lib/validate';
-import { getLevel, nextLevel, type LevelId } from '@/lib/levels';
+import { getLevel, levelFullName, nextLevel, type LevelId } from '@/lib/levels';
 
 export function LevelCheck({
   report,
@@ -80,7 +80,7 @@ export function LevelCheck({
           <div>
             <h2 className="text-lg font-semibold">Level check</h2>
             <p className="text-sm text-muted">
-              {level.label}
+              {levelFullName(level)}
               {attempts
                 ? report.ok
                   ? ` · passed on attempt ${attempts}`
@@ -168,7 +168,7 @@ export function LevelCheck({
           <div className="rounded-[18px] bg-ink p-6 text-page">
             <h3 className="font-semibold">Ready to move up?</h3>
             <p className="mb-4 mt-2 text-sm leading-relaxed text-page/70">
-              Move this same story to <strong className="text-gold">{up.label}</strong> — same hero,
+              Move this same story to <strong className="text-gold">{levelFullName(up)}</strong> — same hero,
               same ending, longer sentences.
             </p>
             <button

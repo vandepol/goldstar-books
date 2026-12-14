@@ -27,7 +27,18 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   const user = await requireUser();
-  const input = BookRequestSchema.parse(await request.json());
+  const parsed = BookRequestSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    // Say what to fix in words an adult can act on, not a stack trace.
+    const issue = parsed.error.issues[0];
+    const [field, index, sub] = issue.path;
+    const message =
+      field === 'characters' && sub === 'name' && issue.code === 'too_big'
+        ? `Character ${Number(index) + 1}'s name is too long — keep each name to ${issue.maximum} letters, separated by commas.`
+        : `Please check "${issue.path.join(' ') || 'the form'}": ${issue.message}`;
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+  const input = parsed.data;
 
   const child = await db.child.findFirst({
     where: { id: input.childId, ownerId: user.id },

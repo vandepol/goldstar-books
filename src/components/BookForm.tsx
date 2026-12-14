@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LEVELS, LEVEL_ORDER, type LevelId } from '@/lib/levels';
+import { LEVELS, LEVEL_ORDER, levelFullName, type LevelId } from '@/lib/levels';
 import { NewReader } from '@/components/NewReader';
 
 export interface ChildOption {
@@ -81,6 +81,9 @@ const STAGES = [
   'Still painting. Real pictures take a minute…',
 ];
 
+/** Matches CharacterSchema's name limit. */
+const MAX_NAME = 24;
+
 export function BookForm({ children }: { children: ChildOption[] }) {
   const router = useRouter();
   const [childId, setChildId] = useState(children[0]?.id ?? '');
@@ -95,6 +98,13 @@ export function BookForm({ children }: { children: ChildOption[] }) {
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const errorRef = useRef<HTMLParagraphElement | null>(null);
+
+  // The error box sits above the fixed bottom bar; bring it into view so a
+  // failed click never looks like nothing happened.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [error]);
 
   useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
 
@@ -106,6 +116,16 @@ export function BookForm({ children }: { children: ChildOption[] }) {
 
   async function submit() {
     if (!ready || busy) return;
+    const tooLong = extraCast
+      .split(',')
+      .map((s) => s.trim())
+      .find((n) => n.length > MAX_NAME);
+    if (tooLong) {
+      setError(
+        `"${tooLong}" is too long for a name — keep each name to ${MAX_NAME} letters, and separate names with commas.`,
+      );
+      return;
+    }
     setBusy(true);
     setError(null);
     setStage(0);
@@ -143,7 +163,10 @@ export function BookForm({ children }: { children: ChildOption[] }) {
           illustrate: true,
         }),
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? 'Something went wrong making the book. Please try again.');
+      }
       const { id } = await response.json();
       router.push(`/books/${id}`);
     } catch (err) {
@@ -177,7 +200,7 @@ export function BookForm({ children }: { children: ChildOption[] }) {
               </span>
               <span>
                 <span className="block text-[17px] font-semibold">{c.name}</span>
-                <span className="block text-sm text-muted">{LEVELS[c.levelId].label}</span>
+                <span className="block text-sm text-muted">{levelFullName(LEVELS[c.levelId])}</span>
               </span>
             </button>
           );
@@ -245,7 +268,7 @@ export function BookForm({ children }: { children: ChildOption[] }) {
                     onChange={() => setLevelId(id)}
                     className="h-4 w-4 accent-gold-deep"
                   />
-                  <span className="text-sm font-semibold">{LEVELS[id].label}</span>
+                  <span className="text-sm font-semibold">{levelFullName(LEVELS[id])}</span>
                   <span className="ml-auto font-reading text-xs text-muted">
                     {LEVELS[id].minWords}–{LEVELS[id].maxWords} words
                   </span>
@@ -291,7 +314,7 @@ export function BookForm({ children }: { children: ChildOption[] }) {
       </details>
 
       {error && (
-        <p className="mt-5 rounded-xl border-[1.5px] border-[#E7A9A5] bg-[#FBE3E1] p-4 text-sm">
+        <p ref={errorRef} role="alert" className="mt-5 rounded-xl border-[1.5px] border-[#E7A9A5] bg-[#FBE3E1] p-4 text-sm">
           {error}
         </p>
       )}
@@ -300,7 +323,7 @@ export function BookForm({ children }: { children: ChildOption[] }) {
         <div className="mx-auto flex max-w-4xl items-center gap-5">
           <p className="text-sm text-slate">
             {ready
-              ? `${LEVELS[levelId].label} · ${LEVELS[levelId].pages} pages${idea ? ` · ${idea.title}` : ''}`
+              ? `${levelFullName(LEVELS[levelId])} · ${LEVELS[levelId].pages} pages${idea ? ` · ${idea.title}` : ''}`
               : 'Pick a story idea to continue'}
           </p>
           <button

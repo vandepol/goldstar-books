@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LEVELS, LEVEL_ORDER, type LevelId } from '@/lib/levels';
+import { LEVELS, LEVEL_ORDER, levelFullName, type LevelId } from '@/lib/levels';
 
 export function Relevel({ bookId, current }: { bookId: string; current: LevelId }) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function Relevel({ bookId, current }: { bookId: string; current: LevelId 
         >
           {LEVEL_ORDER.map((id) => (
             <option key={id} value={id}>
-              {LEVELS[id].label}
+              {levelFullName(LEVELS[id])}
               {id === current ? ' (current)' : ''}
             </option>
           ))}

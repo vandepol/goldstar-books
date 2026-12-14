@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LEVELS, LEVEL_ORDER, type LevelId } from '@/lib/levels';
+import { LEVELS, LEVEL_ORDER, levelName, type LevelId } from '@/lib/levels';
 
 /** The look-picker. What she picks here becomes the frozen appearance block
  *  pasted into every illustration prompt, so the hero looks the same on every
@@ -139,9 +139,9 @@ export function NewReader({ first, onDone }: { first?: boolean; onDone?: () => v
               onClick={() => setLevelId(id)}
               className={`rounded-[14px] border-[1.5px] p-4 text-left ${on ? 'border-sea bg-white shadow-[0_0_0_1.5px_#155E86]' : 'border-line bg-white'}`}
             >
-              <span className="block font-semibold">{l.label}</span>
+              <span className="block font-semibold">{levelName(l)}</span>
               <span className="block font-reading text-[11.5px] text-gold-deep">
-                {l.minWords}–{l.maxWords} words a page
+                {l.label} · {l.minWords}–{l.maxWords} words a page
               </span>
               <span className="mt-1 block text-sm text-muted">{l.description}</span>
             </button>

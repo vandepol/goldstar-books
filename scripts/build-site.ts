@@ -31,7 +31,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { buildSync } from 'esbuild';
 import { STORIES } from '../src/data/stories';
-import { LEVELS, LEVEL_ORDER, type LevelId } from '../src/lib/levels';
+import { LEVELS, LEVEL_ORDER, levelFullName, levelName, type LevelId } from '../src/lib/levels';
 import { CREDIT } from '../src/lib/credit';
 import { STRATEGIES, SOURCES } from '../src/lib/pedagogy';
 
@@ -81,12 +81,12 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 const levelCards = LEVEL_ORDER.map((id) => {
   const l = LEVELS[id];
-  return `<div class="lv"><h3>${esc(l.label)}</h3><p class="band">${l.minWords}–${l.maxWords} words</p><p>${esc(l.description)}</p></div>`;
+  return `<div class="lv"><h3>${esc(levelName(l))}</h3><p class="band">${esc(l.label)} · ${l.minWords}–${l.maxWords} words</p><p>${esc(l.description)}</p></div>`;
 }).join('');
 
 const levelRadios = LEVEL_ORDER.map((id) => {
   const l = LEVELS[id];
-  return `<label class="qlevel"><input type="radio" name="q-level" value="${id}"><span><b>${esc(l.label)}</b> <i>${l.minWords}–${l.maxWords} words a page</i><em>${esc(l.description)}</em></span></label>`;
+  return `<label class="qlevel"><input type="radio" name="q-level" value="${id}"><span><b>${esc(levelName(l))}</b> <i>${esc(l.label)} · ${l.minWords}–${l.maxWords} words a page</i><em>${esc(l.description)}</em></span></label>`;
 }).join('');
 
 const libraryCards = STORIES.map(
@@ -94,7 +94,7 @@ const libraryCards = STORIES.map(
     <a class="card" href="#/book/${b.id}" aria-label="Read ${esc(b.title)}" data-level="${b.levelId}">
       <div class="cover" data-cover="${b.id}"></div>
       <div class="meta">
-        <span class="lvl">${esc(LEVELS[b.levelId as LevelId].label)}<span class="reclvl" hidden> · her level ★</span></span>
+        <span class="lvl">${esc(levelFullName(LEVELS[b.levelId as LevelId]))}<span class="reclvl" hidden> · her level ★</span></span>
         <strong>${esc(b.title)}</strong>
         <span class="sub">${esc(b.subtitle)}</span>
         <span class="pass">✓ Level check passed</span>
@@ -105,7 +105,7 @@ const libraryCards = STORIES.map(
 const storyPicks = STORIES.map(
   (b) => `
     <button type="button" class="pick" data-pick="${b.id}" data-level="${b.levelId}">
-      <span class="lvl">${esc(LEVELS[b.levelId as LevelId].label)}<span class="reclvl" hidden> · her level ★</span></span>
+      <span class="lvl">${esc(levelFullName(LEVELS[b.levelId as LevelId]))}<span class="reclvl" hidden> · her level ★</span></span>
       <strong>${esc(b.title)}</strong>
       <span class="sub">${esc(b.subtitle)}</span>
     </button>`,
@@ -139,7 +139,7 @@ const swatches = (name: string, colors: string[], checkedIndex: number) =>
     .join('');
 
 const genLevelOptions = LEVEL_ORDER.map(
-  (id) => `<option value="${id}">${esc(LEVELS[id].label)} (${LEVELS[id].minWords}–${LEVELS[id].maxWords} words)</option>`,
+  (id) => `<option value="${id}">${esc(levelFullName(LEVELS[id]))} (${LEVELS[id].minWords}–${LEVELS[id].maxWords} words)</option>`,
 ).join('');
 
 /* The page script. String.raw + no ${} inside — client code concatenates. */
@@ -154,7 +154,7 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const load = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
 const mine = () => load(LKEY, []);
 const findBook = (id) => BOOKS.find((b) => b.id === id) || mine().find((b) => b.id === id);
-const levelLabel = (b) => GSB.LEVELS[b.levelId].label;
+const levelLabel = (b) => 'Level ' + GSB.LEVELS[b.levelId].number + ' · ' + GSB.LEVELS[b.levelId].label;
 const heroName = (b) => b.characters[0].name;
 
 let book = null, at = 0;
@@ -416,7 +416,7 @@ function qFill() {
 function qResult(c, scroll) {
   const l = GSB.LEVELS[c.levelId];
   $('q-out').hidden = false;
-  $('q-out-title').textContent = 'Start ' + c.name + ' at “' + l.label + '”';
+  $('q-out-title').textContent = 'Start ' + c.name + ' at Level ' + l.number + ' — “' + l.label + '”';
   $('q-out-body').innerHTML =
     '<p><b>' + l.minWords + '–' + l.maxWords + ' words a sentence, ' + l.sentencesPerPage +
     ' sentence' + (l.sentencesPerPage > 1 ? 's' : '') + ' a page.</b> ' + l.description + '</p>' +
@@ -1018,7 +1018,7 @@ const html = `<!DOCTYPE html>
       <div class="hero-card">
         <div class="cover" data-cover="${STORIES[0].id}"></div>
         <div class="t">${esc(STORIES[0].title)}</div>
-        <div class="s">Level: ${esc(LEVELS[STORIES[0].levelId as LevelId].label)} · ${STORIES[0].pages.length} pages</div>
+        <div class="s">${esc(levelFullName(LEVELS[STORIES[0].levelId as LevelId]))} · ${STORIES[0].pages.length} pages</div>
         <div class="proof"><span class="tick">✓</span><span><b>Level check passed</b><span>every sentence measured</span></span></div>
       </div>
     </div>

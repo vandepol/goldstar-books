@@ -18,6 +18,8 @@ export type LevelId = 'starting' | 'building' | 'growing' | 'flying';
 
 export interface ReadingLevel {
   id: LevelId;
+  /** 1–4, shown as "Level 1" etc. so adults have a simple ladder to refer to. */
+  number: 1 | 2 | 3 | 4;
   /** Shown to the adult when choosing. */
   label: string;
   /** One sentence a parent can self-assess against. */
@@ -61,6 +63,7 @@ export type DolchListId =
 export const LEVELS: Record<LevelId, ReadingLevel> = {
   starting: {
     id: 'starting',
+    number: 1,
     label: 'Just starting',
     description:
       'She recognises some whole words on sight and is building confidence. Two to four words a page.',
@@ -78,6 +81,7 @@ export const LEVELS: Record<LevelId, ReadingLevel> = {
   },
   building: {
     id: 'building',
+    number: 2,
     label: 'Building confidence',
     description:
       'She can read a short sentence on her own with a familiar picture to help. Three to six words a page.',
@@ -95,6 +99,7 @@ export const LEVELS: Record<LevelId, ReadingLevel> = {
   },
   growing: {
     id: 'growing',
+    number: 3,
     label: 'Growing',
     description:
       'She reads a whole sentence smoothly and is ready for a little more on the page. Six to ten words.',
@@ -112,6 +117,7 @@ export const LEVELS: Record<LevelId, ReadingLevel> = {
   },
   flying: {
     id: 'flying',
+    number: 4,
     label: 'Flying',
     description:
       'She reads several sentences at a time and wants a real story. Eight to fourteen words.',
@@ -130,6 +136,16 @@ export const LEVELS: Record<LevelId, ReadingLevel> = {
 };
 
 export const LEVEL_ORDER: LevelId[] = ['starting', 'building', 'growing', 'flying'];
+
+/** "Level 1" */
+export function levelName(level: ReadingLevel): string {
+  return `Level ${level.number}`;
+}
+
+/** "Level 1 · Just starting" — for compact places that show a single line. */
+export function levelFullName(level: ReadingLevel): string {
+  return `${levelName(level)} · ${level.label}`;
+}
 
 export function getLevel(id: LevelId): ReadingLevel {
   const level = LEVELS[id];

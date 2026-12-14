@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LEVELS, LEVEL_ORDER } from '@/lib/levels';
+import { LEVELS, LEVEL_ORDER, levelName } from '@/lib/levels';
 import { CREDIT } from '@/lib/credit';
 import { STRATEGIES } from '@/lib/pedagogy';
 
@@ -127,8 +127,10 @@ export default function Landing() {
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {LEVEL_ORDER.map((id) => (
               <div key={id} className="rounded-[14px] border border-page/15 bg-page/[.07] p-5">
-                <dt className="text-lg font-semibold">{LEVELS[id].label}</dt>
-                <p className="mt-1.5 font-reading text-xs tracking-wide text-gold">{RANGE[id]}</p>
+                <dt className="text-lg font-semibold">{levelName(LEVELS[id])}</dt>
+                <p className="mt-1.5 font-reading text-xs tracking-wide text-gold">
+                  {LEVELS[id].label} · {RANGE[id]}
+                </p>
                 <dd className="mt-3 leading-relaxed text-page/70">{LEVELS[id].description}</dd>
               </div>
             ))}

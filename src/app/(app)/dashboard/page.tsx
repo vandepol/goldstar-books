@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { BookSchema } from '@/lib/schema';
 import { sceneSvg } from '@/lib/art/svg';
 import { coverArtUrl } from '@/lib/art/manifest';
-import { LEVELS, nextLevel, type LevelId } from '@/lib/levels';
+import { LEVELS, levelFullName, nextLevel, type LevelId } from '@/lib/levels';
 
 // Shapes of the two queries below. Written out rather than inferred so this
 // file typechecks before `prisma generate` has ever run — a fresh clone should
@@ -86,7 +86,7 @@ export default async function Dashboard() {
             <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F0E8D6] py-5">
               <h2 className="text-2xl font-semibold">{child.name}</h2>
               <span className="text-sm text-muted">
-                {level?.label} · {child._count.books} book
+                {level ? levelFullName(level) : null} · {child._count.books} book
                 {child._count.books === 1 ? '' : 's'}
               </span>
             </header>
@@ -94,7 +94,7 @@ export default async function Dashboard() {
             {child._count.books >= 5 && up && (
               <p className="mt-5 rounded-[14px] border-[1.5px] border-[#E8D9AE] bg-[#FFF6E0] p-4 text-sm leading-relaxed">
                 {child.name} has read {child._count.books} books at this level. If
-                they are going smoothly, try <b>{up.label}</b> next — {up.description}
+                they are going smoothly, try <b>{levelFullName(up)}</b> next — {up.description}
               </p>
             )}
 
