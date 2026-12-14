@@ -34,7 +34,7 @@ export const CharacterSchema = z.object({
    * URL of the generated character sheet (front, side, three-quarter, back,
    * plus expressions). Used as the reference image on every page render.
    */
-  sheetUrl: z.string().url().nullable().default(null),
+  sheetUrl: z.string().nullable().default(null),
   /** Provider-specific handle: a seed, a file id, or a fine-tune reference. */
   sheetRef: z.string().nullable().default(null),
 });
