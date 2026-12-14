@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.env
+.env.local
+*.db
+*.db-journal
+docs
+tests
+public/art/books
+public/art/sheets
+.playwright-mcp
+tsconfig.tsbuildinfo
+.DS_Store
